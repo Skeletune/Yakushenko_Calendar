@@ -59,4 +59,8 @@ class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
             throw IllegalArgumentException("Unknown ViewModel class")
         }
     }
+
+    suspend fun getTaskById(id: Long): Task? {
+        return repository.getTaskById(id)
+    }
 }

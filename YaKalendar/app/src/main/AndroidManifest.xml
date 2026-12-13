@@ -22,7 +22,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".AddTaskActivity"
+            android:name=".AddEditTaskActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

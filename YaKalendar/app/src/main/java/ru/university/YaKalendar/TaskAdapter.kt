@@ -35,6 +35,11 @@ class TaskAdapter(
         }
     }
 
+    // Публичный метод для получения задачи по позиции
+    fun getTaskAt(position: Int): Task {
+        return getItem(position)
+    }
+
     private class TaskDiffCallback : DiffUtil.ItemCallback<Task>() {
         override fun areItemsTheSame(oldItem: Task, newItem: Task): Boolean {
             return oldItem.id == newItem.id

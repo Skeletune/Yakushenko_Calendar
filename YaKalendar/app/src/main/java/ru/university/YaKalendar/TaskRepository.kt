@@ -18,4 +18,6 @@ class TaskRepository(private val taskDao: TaskDao) {
     suspend fun deleteTask(task: Task) {
         taskDao.delete(task)
     }
+
+    suspend fun getTaskById(id: Long): Task? = taskDao.getTaskById(id)
 }

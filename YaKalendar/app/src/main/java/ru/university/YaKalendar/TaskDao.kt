@@ -19,4 +19,7 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE date = :date")
     suspend fun getTasksByDate(date: String): List<Task>
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun getTaskById(id: Long): Task?
 }
