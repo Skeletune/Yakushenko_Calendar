@@ -56,6 +56,7 @@ class AddEditTaskActivity : AppCompatActivity() {
         etDate.setOnClickListener { showDatePicker() }
         etTime.setOnClickListener { showTimePicker() }
 
+        // Если редактирование — загружаем задачу
         if (taskId != -1L) {
             lifecycleScope.launch {
                 existingTask = viewModel.getTaskById(taskId)
@@ -65,6 +66,12 @@ class AddEditTaskActivity : AppCompatActivity() {
                     etDate.setText(task.date)
                     etTime.setText(task.time)
                 }
+            }
+        } else {
+            // 👇 Режим создания: если пришла предустановленная дата из календаря — подставляем
+            val presetDate = intent.getStringExtra("preset_date")
+            if (!presetDate.isNullOrEmpty()) {
+                etDate.setText(presetDate)
             }
         }
 
