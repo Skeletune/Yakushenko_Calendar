@@ -21,7 +21,7 @@ class AddEditTaskActivity : AppCompatActivity() {
 
     private val viewModel: TaskViewModel by viewModels {
         val db = AppDatabase.getInstance(applicationContext)
-        val repository = TaskRepository(db.taskDao())
+        val repository = TaskRepository(db.taskDao(), applicationContext)
         TaskViewModel.Factory(repository)
     }
 

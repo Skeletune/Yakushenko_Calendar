@@ -36,9 +36,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvSelectedDate: TextView
     private lateinit var tvEmpty: TextView
 
+
     private val viewModel: TaskViewModel by viewModels {
         val db = AppDatabase.getInstance(applicationContext)
-        val repository = TaskRepository(db.taskDao())
+        val repository = TaskRepository(db.taskDao(), applicationContext)
         TaskViewModel.Factory(repository)
     }
 
@@ -49,6 +50,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        ReminderScheduler.createNotificationChannel(this)
+        requestNotificationPermissionIfNeeded()
 
         tvMonthTitle = findViewById(R.id.tvMonthTitle)
         tvSelectedDate = findViewById(R.id.tvSelectedDate)
@@ -243,5 +247,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         ItemTouchHelper(swipeCallback).attachToRecyclerView(recyclerView)
+    }
+    private val notificationPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (!isGranted) {
+                Toast.makeText(
+                    this,
+                    "Без разрешения уведомления о задачах не будут показываться",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    private fun requestNotificationPermissionIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    this,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 }
