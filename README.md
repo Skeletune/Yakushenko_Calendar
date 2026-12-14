@@ -70,6 +70,4 @@ TaskDao → AppDatabase (Room / SQLite)
 3. Выбрать эмулятор/устройство (API 26+) и нажать **Run**.
 4. При первом запуске разрешить уведомления (`POST_NOTIFICATIONS` на Android 13+).
 
-Примечание: если после массового изменения XML/ID Android Studio не видит `R`, выполнить `File → Invalidate Caches... → Invalidate and Restart`, затем `Build → Clean Project` и `Assemble Project`. Создать задачу на текущую дату со временем через 1–2 минуты.
-2. Свернуть приложение или заблокировать экран — по достижении времени должно прийти уведомление.
-3. Удалить задачу или изменить время / отметить выполненной — прежнее напоминание не сработает.
+Примечание: если после массового изменения XML/ID Android Studio не видит `R`, выполнить `File → Invalidate Caches... → Invalidate and Restart`, затем `Build → Clean Project` и `Assemble Project`.
