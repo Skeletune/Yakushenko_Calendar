@@ -32,4 +32,8 @@
     <string name="hint_date">Дата</string>
     <string name="hint_time">Время</string>
     <string name="btn_save">Сохранить</string>
+
+    <string name="screen_title_default">Добавление/Редактирование задачи</string>
+    <string name="screen_title_add">Добавление задачи</string>
+    <string name="screen_title_edit">Редактирование задачи</string>
 </resources>

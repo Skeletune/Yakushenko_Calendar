@@ -56,6 +56,13 @@ class AddEditTaskActivity : AppCompatActivity() {
 
         taskId = intent.getLongExtra("task_id", -1L)
 
+        val tvScreenTitle = findViewById<android.widget.TextView>(R.id.tvScreenTitle)
+        tvScreenTitle.text = if (taskId != -1L) {
+            getString(R.string.screen_title_edit)
+        } else {
+            getString(R.string.screen_title_add)
+        }
+
         tilTitle = findViewById(R.id.tilTitle)
         etTitle = findViewById(R.id.etTitle)
         etDescription = findViewById(R.id.etDescription)
