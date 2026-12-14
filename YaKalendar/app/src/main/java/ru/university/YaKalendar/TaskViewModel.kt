@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
+import kotlinx.coroutines.flow.combine
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
@@ -23,28 +24,57 @@ class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
     private val _selectedDate = MutableStateFlow(LocalDate.now())
     val selectedDate: StateFlow<LocalDate> = _selectedDate
 
-    val tasksForSelectedDate: StateFlow<List<Task>> = _selectedDate
-        .flatMapLatest { date ->
-            repository.getTasksByDate(date.toString())
+    private val _searchQuery = MutableStateFlow("")
+
+    private val _sortOrder = MutableStateFlow(TaskSortOrder.BY_DATE)
+    val sortOrder: StateFlow<TaskSortOrder> = _sortOrder
+
+    val taskListState: StateFlow<TaskListUiState> = combine(
+        repository.getAllTasks(),
+        _selectedDate,
+        _searchQuery,
+        _sortOrder
+    ) { allTasks, selectedDate, query, sortOrder ->
+        val trimmed = query.trim()
+        val filtered = if (trimmed.isEmpty()) {
+            allTasks.filter { it.date == selectedDate.toString() }
+        } else {
+            allTasks.filter { it.title.contains(trimmed, ignoreCase = true) }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
+        val sorted = when (sortOrder) {
+            TaskSortOrder.BY_DATE -> filtered.sortedWith(
+                compareBy<Task> { it.date }.thenBy { it.time }.thenBy { it.title }
+            )
+            TaskSortOrder.BY_ALPHABET -> filtered.sortedBy { it.title.lowercase() }
+            TaskSortOrder.INCOMPLETE_FIRST -> filtered.sortedWith(
+                compareBy<Task> { it.isDone }.thenBy { it.date }.thenBy { it.time }
+            )
+        }
+        TaskListUiState(
+            tasks = sorted,
+            selectedDate = selectedDate,
+            searchQuery = trimmed,
+            sortOrder = sortOrder
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = TaskListUiState()
+    )
+
+    fun setSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun setSortOrder(order: TaskSortOrder) {
+        _sortOrder.value = order
+    }
 
     val datesWithTasks: StateFlow<List<String>> = _currentMonth
         .flatMapLatest { ym ->
             val yearMonthStr = String.format(Locale.US, "%04d-%02d", ym.year, ym.monthValue)
             repository.getDatesInMonth(yearMonthStr)
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
-        )
-
-    val tasks: StateFlow<List<Task>> = repository.getAllTasks()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -109,3 +139,16 @@ class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
         }
     }
 }
+
+enum class TaskSortOrder(val title: String) {
+    BY_DATE("По дате и времени"),
+    BY_ALPHABET("По алфавиту"),
+    INCOMPLETE_FIRST("Сначала невыполненные")
+}
+
+data class TaskListUiState(
+    val tasks: List<Task> = emptyList(),
+    val selectedDate: LocalDate = LocalDate.now(),
+    val searchQuery: String = "",
+    val sortOrder: TaskSortOrder = TaskSortOrder.BY_DATE
+)

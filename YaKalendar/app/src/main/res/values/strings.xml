@@ -3,4 +3,33 @@
     <string name="task_placeholder_1">Задача 1: Купить хлеб</string>
     <string name="task_placeholder_2">Задача 2: Позвонить маме</string>
     <string name="task_placeholder_3">Задача 3: Сделать зарядку</string>
+
+    <!-- Календарь и шапка -->
+    <string name="btn_prev_month">◀</string>
+    <string name="btn_next_month">▶</string>
+    <string name="btn_settings">⚙</string>
+    <string name="weekday_mon">Пн</string>
+    <string name="weekday_tue">Вт</string>
+    <string name="weekday_wed">Ср</string>
+    <string name="weekday_thu">Чт</string>
+    <string name="weekday_fri">Пт</string>
+    <string name="weekday_sat">Сб</string>
+    <string name="weekday_sun">Вс</string>
+
+    <!-- Поиск, сортировка, пустые состояния -->
+    <string name="search_hint">Поиск по названию</string>
+    <string name="sort_button">Сортировка</string>
+    <string name="sort_button_prefix">Сортировка: %1$s</string>
+    <string name="empty_day">На выбранный день задач нет.\nНажмите +, чтобы добавить задачу</string>
+    <string name="empty_search">По запросу «%1$s» задач не найдено</string>
+    <string name="search_results_title">Результаты поиска по всем датам</string>
+    <string name="tasks_for_date">Задачи на %1$s</string>
+    <string name="cd_add_task">Добавить задачу</string>
+
+    <!-- Форма создания/редактирования -->
+    <string name="hint_title">Название задачи</string>
+    <string name="hint_description">Описание</string>
+    <string name="hint_date">Дата</string>
+    <string name="hint_time">Время</string>
+    <string name="btn_save">Сохранить</string>
 </resources>

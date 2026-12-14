@@ -15,7 +15,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 import java.util.Calendar
-import java.util.Locale // Обязательный импорт для Locale.US
+import java.util.Locale
 
 class AddEditTaskActivity : AppCompatActivity() {
 
@@ -40,6 +40,15 @@ class AddEditTaskActivity : AppCompatActivity() {
         setContentView(R.layout.activity_add_edit_task)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                        WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
@@ -56,28 +65,50 @@ class AddEditTaskActivity : AppCompatActivity() {
         etDate.setOnClickListener { showDatePicker() }
         etTime.setOnClickListener { showTimePicker() }
 
-        // Если редактирование — загружаем задачу
-        if (taskId != -1L) {
-            lifecycleScope.launch {
-                existingTask = viewModel.getTaskById(taskId)
-                existingTask?.let { task ->
-                    etTitle.setText(task.title)
-                    etDescription.setText(task.description)
-                    etDate.setText(task.date)
-                    etTime.setText(task.time)
+        if (savedInstanceState != null) {
+            // Восстанавливаем введённые пользователем значения после поворота
+            etTitle.setText(savedInstanceState.getString(KEY_TITLE, ""))
+            etDescription.setText(savedInstanceState.getString(KEY_DESC, ""))
+            etDate.setText(savedInstanceState.getString(KEY_DATE, ""))
+            etTime.setText(savedInstanceState.getString(KEY_TIME, ""))
+
+            // Если это редактирование — просто догружаем объект для updateTask,
+            // но НЕ перезаписываем поля формы
+            if (taskId != -1L) {
+                lifecycleScope.launch {
+                    existingTask = viewModel.getTaskById(taskId)
                 }
             }
         } else {
-            // 👇 Режим создания: если пришла предустановленная дата из календаря — подставляем
-            val presetDate = intent.getStringExtra("preset_date")
-            if (!presetDate.isNullOrEmpty()) {
-                etDate.setText(presetDate)
+            if (taskId != -1L) {
+                lifecycleScope.launch {
+                    existingTask = viewModel.getTaskById(taskId)
+                    existingTask?.let { task ->
+                        etTitle.setText(task.title)
+                        etDescription.setText(task.description)
+                        etDate.setText(task.date)
+                        etTime.setText(task.time)
+                    }
+                }
+            } else {
+                val presetDate = intent.getStringExtra("preset_date")
+                if (!presetDate.isNullOrEmpty()) {
+                    etDate.setText(presetDate)
+                }
             }
         }
 
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener {
             saveTask()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_TITLE, etTitle.text?.toString().orEmpty())
+        outState.putString(KEY_DESC, etDescription.text?.toString().orEmpty())
+        outState.putString(KEY_DATE, etDate.text?.toString().orEmpty())
+        outState.putString(KEY_TIME, etTime.text?.toString().orEmpty())
     }
 
     private fun showDatePicker() {
@@ -92,7 +123,7 @@ class AddEditTaskActivity : AppCompatActivity() {
             } catch (_: Exception) { }
         }
 
-        val datePickerDialog = DatePickerDialog(
+        DatePickerDialog(
             this,
             { _, year, month, dayOfMonth ->
                 val formattedDate = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
@@ -101,8 +132,7 @@ class AddEditTaskActivity : AppCompatActivity() {
             calendar.get(Calendar.YEAR),
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
-        )
-        datePickerDialog.show()
+        ).show()
     }
 
     private fun showTimePicker() {
@@ -118,7 +148,7 @@ class AddEditTaskActivity : AppCompatActivity() {
             } catch (_: Exception) { }
         }
 
-        val timePickerDialog = TimePickerDialog(
+        TimePickerDialog(
             this,
             { _, hourOfDay, minute ->
                 val formattedTime = String.format(Locale.US, "%02d:%02d", hourOfDay, minute)
@@ -127,8 +157,7 @@ class AddEditTaskActivity : AppCompatActivity() {
             calendar.get(Calendar.HOUR_OF_DAY),
             calendar.get(Calendar.MINUTE),
             true
-        )
-        timePickerDialog.show()
+        ).show()
     }
 
     private fun saveTask() {
@@ -176,5 +205,12 @@ class AddEditTaskActivity : AppCompatActivity() {
         }
 
         finish()
+    }
+
+    companion object {
+        private const val KEY_TITLE = "state_title"
+        private const val KEY_DESC = "state_description"
+        private const val KEY_DATE = "state_date"
+        private const val KEY_TIME = "state_time"
     }
 }

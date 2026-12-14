@@ -1,7 +1,21 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.YaKalendar" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <!-- Тёмная тема: жёлтый Яндекс как главный акцент + тёмный текст на нём -->
+        <item name="colorPrimary">@color/yandex_yellow</item>
+        <item name="colorOnPrimary">@color/yandex_black</item>
+        <item name="colorPrimaryContainer">@color/yandex_lavender</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+
+        <item name="colorSecondary">@color/yandex_orange</item>
+        <item name="colorOnSecondary">@color/yandex_black</item>
+
+        <item name="colorSurface">#1E1E22</item>
+        <item name="colorOnSurface">#F2F2F7</item>
+        <item name="colorSurfaceVariant">@color/yandex_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/yandex_grey</item>
+
+        <item name="android:windowBackground">#1E1E22</item>
     </style>
+
+    <style name="Theme.YaKalendar" parent="Base.Theme.YaKalendar" />
 </resources>

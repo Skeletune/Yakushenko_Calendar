@@ -36,11 +36,10 @@ class TaskAdapter(
         holder.tvDate.text = task.date
         holder.tvStatus.text = if (task.isDone) "Выполнена" else "Не выполнена"
 
-        val statusColor = if (task.isDone) {
-            ContextCompat.getColor(holder.itemView.context, android.R.color.darker_gray)
-        } else {
-            ContextCompat.getColor(holder.itemView.context, android.R.color.holo_green_dark)
-        }
+        val statusColor = ContextCompat.getColor(
+            holder.itemView.context,
+            if (task.isDone) R.color.status_done else R.color.status_pending
+        )
         holder.tvStatus.setTextColor(statusColor)
 
         // Зачёркиваем заголовок у выполненной задачи

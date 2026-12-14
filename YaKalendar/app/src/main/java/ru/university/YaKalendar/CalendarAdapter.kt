@@ -1,6 +1,6 @@
 package ru.university.YaKalendar
 
-import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import java.time.LocalDate
 
 data class CalendarDay(
@@ -34,40 +35,49 @@ class CalendarAdapter(
 
     override fun onBindViewHolder(holder: DayViewHolder, position: Int) {
         val item = getItem(position)
-
         holder.tvDay.text = item.date.dayOfMonth.toString()
 
-        // Цвет текста: выбранный день — белый на синем круге, текущий месяц — чёрный, соседний — серый
+        val colorPrimary = MaterialColors.getColor(
+            holder.tvDay, com.google.android.material.R.attr.colorPrimary
+        )
+        val colorOnPrimary = MaterialColors.getColor(
+            holder.tvDay, com.google.android.material.R.attr.colorOnPrimary
+        )
+        val colorOnSurface = MaterialColors.getColor(
+            holder.tvDay, com.google.android.material.R.attr.colorOnSurface
+        )
+        val colorOnSurfaceVariant = MaterialColors.getColor(
+            holder.tvDay, com.google.android.material.R.attr.colorOnSurfaceVariant
+        )
+
         when {
             item.isSelected -> {
-                holder.tvDay.setBackgroundColor(Color.parseColor("#3F51B5")) // индиго
-                holder.tvDay.setTextColor(Color.WHITE)
+                val circle = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(colorPrimary)
+                }
+                holder.tvDay.background = circle
+                holder.tvDay.setTextColor(colorOnPrimary)
             }
             item.isCurrentMonth -> {
                 holder.tvDay.background = null
-                holder.tvDay.setTextColor(Color.BLACK)
+                holder.tvDay.setTextColor(colorOnSurface)
             }
             else -> {
                 holder.tvDay.background = null
-                holder.tvDay.setTextColor(Color.parseColor("#BDBDBD")) // светло-серый
+                holder.tvDay.setTextColor(colorOnSurfaceVariant)
             }
         }
 
-        // Точка под числом, если есть задачи
         holder.viewDot.visibility = if (item.hasTasks) View.VISIBLE else View.INVISIBLE
-
-        holder.itemView.setOnClickListener {
-            onDayClick(item.date)
-        }
+        holder.itemView.setOnClickListener { onDayClick(item.date) }
     }
 
     private class DayDiffCallback : DiffUtil.ItemCallback<CalendarDay>() {
-        override fun areItemsTheSame(oldItem: CalendarDay, newItem: CalendarDay): Boolean {
-            return oldItem.date == newItem.date
-        }
+        override fun areItemsTheSame(oldItem: CalendarDay, newItem: CalendarDay): Boolean =
+            oldItem.date == newItem.date
 
-        override fun areContentsTheSame(oldItem: CalendarDay, newItem: CalendarDay): Boolean {
-            return oldItem == newItem
-        }
+        override fun areContentsTheSame(oldItem: CalendarDay, newItem: CalendarDay): Boolean =
+            oldItem == newItem
     }
 }

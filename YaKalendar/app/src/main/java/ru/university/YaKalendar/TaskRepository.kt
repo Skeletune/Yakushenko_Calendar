@@ -12,8 +12,6 @@ class TaskRepository(
 
     suspend fun getTaskById(id: Long): Task? = taskDao.getTaskById(id)
 
-    fun getTasksByDate(date: String): Flow<List<Task>> = taskDao.getTasksByDateFlow(date)
-
     fun getDatesInMonth(yearMonth: String): Flow<List<String>> = taskDao.getDatesInMonth(yearMonth)
 
     suspend fun addTask(task: Task) {

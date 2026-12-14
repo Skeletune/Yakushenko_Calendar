@@ -22,18 +22,16 @@ object ReminderScheduler {
 
     // Создаём канал уведомлений (нужно на Android 8.0+)
     fun createNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Уведомления о запланированных задачах"
-            }
-            notificationManager.createNotificationChannel(channel)
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Уведомления о запланированных задачах"
         }
+        notificationManager.createNotificationChannel(channel)
     }
 
     // Планируем напоминание на дату и время задачи

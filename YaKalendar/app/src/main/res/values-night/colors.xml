@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Палитра Яндекса (тёмная тема) -->
+    <color name="yandex_yellow">#FFCC00</color>
+    <color name="yandex_red">#FC3F1D</color>
+    <color name="yandex_orange">#FF7F4D</color>
+    <color name="yandex_black">#1E1E22</color>
+    <color name="yandex_grey">#A8A8B3</color>
+    <color name="yandex_lavender">#2C3040</color>
+    <color name="yandex_surface_variant">#2A2A31</color>
+
+    <!-- Цвета элементов интерфейса (для контраста на тёмном фоне) -->
+    <color name="status_done">#9E9E9E</color>
+    <color name="status_pending">#FFCC00</color>
+    <color name="dot_color">#FFCC00</color>
+</resources>

@@ -16,7 +16,7 @@ class TaskDetailActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        val taskId = intent.getIntExtra("task_id", -1)
+        // val taskId = intent.getIntExtra("task_id", -1)
         // Можно вывести в лог: Log.d("TaskDetail", "Получен id: $taskId")
     }
 }

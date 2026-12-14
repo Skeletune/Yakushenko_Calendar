@@ -30,7 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         // Синхронные SQL-вставки в onCreate — надёжный и простой способ.
         // Никаких корутин и getInstance() внутри — только голый SQL.
-        private val SeedCallback = object : RoomDatabase.Callback() {
+        private val SeedCallback = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
                 db.execSQL(

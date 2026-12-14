@@ -31,4 +31,7 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getTaskById(id: Long): Task?
+
+    @Query("SELECT * FROM tasks WHERE isDone = 0")
+    suspend fun getPendingTasks(): List<Task>
 }

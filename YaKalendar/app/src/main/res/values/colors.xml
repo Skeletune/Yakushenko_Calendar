@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Палитра Яндекса (светлая тема) -->
+    <color name="yandex_yellow">#FFCC00</color>
+    <color name="yandex_red">#FC3F1D</color>
+    <color name="yandex_orange">#FF7F4D</color>
+    <color name="yandex_black">#34343C</color>
+    <color name="yandex_grey">#8E8E93</color>
+    <color name="yandex_lavender">#D3DCFD</color>
+    <color name="yandex_surface_variant">#F2F4F9</color>
+
+    <!-- Цвета элементов интерфейса -->
+    <color name="status_done">#8E8E93</color>
+    <color name="status_pending">#FC3F1D</color>
+    <color name="dot_color">#FC3F1D</color>
 </resources>

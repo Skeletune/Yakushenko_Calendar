@@ -1,8 +1,20 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.YaKalendar" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Светлая тема: красно-оранжевый акцент + фирменный жёлтый -->
+        <item name="colorPrimary">@color/yandex_red</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/yandex_lavender</item>
+        <item name="colorOnPrimaryContainer">@color/yandex_black</item>
+
+        <item name="colorSecondary">@color/yandex_yellow</item>
+        <item name="colorOnSecondary">@color/yandex_black</item>
+
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">@color/yandex_black</item>
+        <item name="colorSurfaceVariant">@color/yandex_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/yandex_grey</item>
+
+        <item name="android:windowBackground">#FFFFFF</item>
     </style>
 
     <style name="Theme.YaKalendar" parent="Base.Theme.YaKalendar" />

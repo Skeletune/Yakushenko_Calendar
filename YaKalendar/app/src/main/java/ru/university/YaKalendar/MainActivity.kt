@@ -2,8 +2,7 @@ package ru.university.YaKalendar
 
 import android.content.Intent
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import androidx.core.graphics.drawable.toDrawable
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
@@ -25,6 +24,14 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import android.view.View
+import androidx.appcompat.widget.SearchView
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -50,6 +57,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        enableEdgeToEdge()
+
+        val rootContainer = findViewById<View>(R.id.rootContainer)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                        WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(rootContainer)
 
         ReminderScheduler.createNotificationChannel(this)
         requestNotificationPermissionIfNeeded()
@@ -104,6 +124,33 @@ class MainActivity : AppCompatActivity() {
 
         setupSwipeToDelete()
         observeViewModel()
+
+        // Настройки (выбор темы)
+        findViewById<MaterialButton>(R.id.btnSettings).setOnClickListener {
+            showThemeDialog()
+        }
+
+        // Поиск
+        val searchView = findViewById<SearchView>(R.id.searchView)
+        searchView.queryHint = "Поиск по названию"
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                viewModel.setSearchQuery(query.orEmpty())
+                searchView.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                viewModel.setSearchQuery(newText.orEmpty())
+                return true
+            }
+        })
+
+        // Сортировка
+        val btnSort = findViewById<MaterialButton>(R.id.btnSort)
+        btnSort.setOnClickListener {
+            showSortDialog()
+        }
     }
 
     private fun observeViewModel() {
@@ -119,7 +166,6 @@ class MainActivity : AppCompatActivity() {
                 launch {
                     viewModel.selectedDate.collect { date ->
                         selectedDateValue = date
-                        updateSelectedDateTitle()
                         rebuildCalendar()
                     }
                 }
@@ -130,9 +176,21 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 launch {
-                    viewModel.tasksForSelectedDate.collect { tasks ->
-                        adapter.submitList(tasks)
-                        tvEmpty.visibility = if (tasks.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                    viewModel.taskListState.collect { state ->
+                        adapter.submitList(state.tasks)
+                        updateSelectedDateTitle(state)
+                        updateSortButton(state.sortOrder)
+
+                        if (state.tasks.isEmpty()) {
+                            tvEmpty.visibility = View.VISIBLE
+                            tvEmpty.text = if (state.searchQuery.isNotBlank()) {
+                                getString(R.string.empty_search, state.searchQuery)
+                            } else {
+                                getString(R.string.empty_day)
+                            }
+                        } else {
+                            tvEmpty.visibility = View.GONE
+                        }
                     }
                 }
             }
@@ -145,9 +203,55 @@ class MainActivity : AppCompatActivity() {
         tvMonthTitle.text = title.replaceFirstChar { it.uppercase() }
     }
 
-    private fun updateSelectedDateTitle() {
+    private fun updateSelectedDateTitle(state: TaskListUiState) {
         val formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("ru"))
-        tvSelectedDate.text = "Задачи на ${selectedDateValue.format(formatter)}"
+        tvSelectedDate.text = if (state.searchQuery.isNotBlank()) {
+            getString(R.string.search_results_title)
+        } else {
+            getString(R.string.tasks_for_date, state.selectedDate.format(formatter))
+        }
+    }
+
+    private fun updateSortButton(order: TaskSortOrder) {
+        findViewById<MaterialButton>(R.id.btnSort).text =
+            getString(R.string.sort_button_prefix, order.title)
+    }
+
+    private fun showThemeDialog() {
+        val modes = arrayOf(
+            "Как в системе" to ThemeManager.MODE_SYSTEM,
+            "Светлая тема" to ThemeManager.MODE_LIGHT,
+            "Тёмная тема" to ThemeManager.MODE_DARK
+        )
+        val currentMode = ThemeManager.getThemeMode(this)
+        val checkedIndex = modes.indexOfFirst { it.second == currentMode }.coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle("Оформление")
+            .setSingleChoiceItems(
+                modes.map { it.first }.toTypedArray(),
+                checkedIndex
+            ) { dialog, which ->
+                ThemeManager.setThemeMode(this, modes[which].second)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun showSortDialog() {
+        val orders = TaskSortOrder.entries.toTypedArray()
+        val labels = orders.map { it.title }.toTypedArray()
+        val currentIndex = orders.indexOf(viewModel.sortOrder.value)
+
+        AlertDialog.Builder(this)
+            .setTitle("Сортировка задач")
+            .setSingleChoiceItems(labels, currentIndex) { dialog, which ->
+                viewModel.setSortOrder(orders[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun rebuildCalendar() {
@@ -179,7 +283,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSwipeToDelete() {
         val deleteIcon = ContextCompat.getDrawable(this, android.R.drawable.ic_menu_delete)
-        val background = ColorDrawable(Color.parseColor("#F44336"))
+        val background = ContextCompat.getColor(this, R.color.yandex_red).toDrawable()
 
         val swipeCallback = object : ItemTouchHelper.SimpleCallback(
             0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -259,13 +363,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
     private fun requestNotificationPermissionIfNeeded() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (androidx.core.content.ContextCompat.checkSelfPermission(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
                     this,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
             ) {
-                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }
